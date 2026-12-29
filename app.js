@@ -1,8 +1,9 @@
+import { fallback } from './fallback.mjs'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   AppShell, Header, Footer, ThemeProvider, ThemeToggle, Card, Button, Switch,
-  NumberSliderInput, SegmentedControl, BreakdownList, BreakdownRow, EmptyState,
+  NumberSliderInput, SegmentedControl, BreakdownList, BreakdownRow,
 } from '@pocroianu/ui'
 import '@pocroianu/ui/styles.css'
 import './style.css'
@@ -106,13 +107,12 @@ function App({meter}) {
     <path fill="var(--pui-on-accent)" d="M18 4 7 18h8l-1 10 11-15h-9z"/></svg>Wattmeter</>
   return <ThemeProvider storageKey="wattmeter-theme">
     <AppShell header={<Header brand={brand} actions={<ThemeToggle/>}/>}
-      footer={<Footer><span>Calculated on your device with Blood and WebAssembly.</span>
+      footer={<Footer><span>Calculated on your device with {meter === fallback ? 'JavaScript' : 'Blood and WebAssembly'}.</span>
         <a href="https://github.com/pocroianu/wattmeter">Source on GitHub</a></Footer>}>
       <div className="pui-wrap">
         <h1>What does your PC cost to run?</h1>
         <p className="intro">Pick a starting profile or enter the power you measure at the wall.</p>
-        {meter ? <Calculator meter={meter}/> : <EmptyState title="Calculator unavailable"
-          action={<Button onClick={()=>location.reload()}>Retry</Button>}>The calculation module could not load.</EmptyState>}
+        <Calculator meter={meter}/>
         <p className="notes">Estimates assume the same routine for 30 days per month and 365 days per year. Fixed fees are excluded.</p>
       </div>
     </AppShell>
@@ -125,4 +125,4 @@ async function start() {
   return (await WebAssembly.instantiate(await response.arrayBuffer())).instance.exports
 }
 const root = createRoot(document.getElementById('root'))
-start().catch(()=>null).then(meter=>root.render(<App meter={meter}/>))
+start().catch(()=>fallback).then(meter=>root.render(<App meter={meter}/>))

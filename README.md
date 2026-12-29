@@ -14,4 +14,4 @@ The checked-in meter.wasm contains the energy and cost functions from main.blood
 
 The React interface uses [@pocroianu/ui](https://github.com/pocroianu/ui) with self-hosted Newsreader and Plus Jakarta Sans. Run `npm run build` to bundle it into `dist/`. GitHub Actions tests the module, builds the interface and publishes that directory on each push to main.
 
-The Windows native experiment is optional. build.cmd expects Blood in ../.toolchain/bin and LLVM-MinGW in ../.llvm/bin. Run it before `node --test test.mjs` to exercise the local /estimate endpoint. The published app uses no backend.
+The Windows native experiment is optional. build.cmd expects Blood in ../.toolchain/bin and LLVM-MinGW in ../.llvm/bin. Run it before `node --test test.mjs` to exercise the local /estimate endpoint. The published app uses no backend. When WebAssembly is blocked or unavailable, the browser uses the integer JavaScript implementation in fallback.mjs. The footer identifies the active engine.

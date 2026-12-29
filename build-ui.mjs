@@ -4,7 +4,7 @@ import { copyFileSync, renameSync, readFileSync, writeFileSync } from 'node:fs'
 
 await build({
   entryPoints: ['app.js'], outdir: 'dist', bundle: true, minify: true,
-  jsx: 'automatic', loader: { '.js': 'jsx', '.woff2': 'dataurl' },
+  jsx: 'automatic', loader: { '.js': 'jsx', '.woff2': 'file' },
   define: { 'process.env.NODE_ENV': '"production"' },
 })
 renameSync('dist/app.css', 'dist/style.css')

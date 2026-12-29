@@ -1,12 +1,16 @@
 import http from 'node:http'
 import { execFile } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const exe = fileURLToPath(new URL('wattmeter.exe', import.meta.url))
 const pages = new Map(['index.html','app.js','style.css','meter.wasm'].map((name,i) => [
   i ? '/'+name : '/', [readFileSync(new URL('dist/'+name, import.meta.url)), ['text/html','text/javascript','text/css','application/wasm'][i]]
 ]))
+const dist = new URL('dist/', import.meta.url)
+for (const name of readdirSync(dist).filter(name => name.endsWith('.woff2'))) {
+  pages.set('/'+name, [readFileSync(new URL(name, dist)), 'font/woff2'])
+}
 let running = 0
 export const server = http.createServer((req,res) => {
   function send(status,body,type='text/plain') {

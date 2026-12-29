@@ -11,7 +11,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
     "@pocroianu/blood-ui": "git+https://github.com/pocroianu/blood-ui.git#b93bc48c931eff662528db0366ba3fdfcb7ac9bb",
-    "@pocroianu/ui": "git+https://github.com/pocroianu/ui.git#9e4445b2a2eb2779961afc5a7cbb62b1103499bf"
+    "@pocroianu/ui": "git+https://github.com/pocroianu/ui.git#438607f00355c1fb1dcf999d0d1e9ec8c9d1c9aa"
   },
   "devDependencies": {
     "binaryen": "134.0.0",

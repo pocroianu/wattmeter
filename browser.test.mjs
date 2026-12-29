@@ -63,6 +63,32 @@ for (const name of (process.env.BROWSERS || 'chrome').split(',')) {
       await page.click('[data-mode=dark]')
       await page.reload()
       assert.equal(await page.getAttribute('#root', 'data-theme'), 'dark')
+
+      // The switch glides only after a pointer press, and never with reduced motion.
+      const glide = async (act) => {
+        await page.evaluate(() => {
+          const thumb = document.querySelector('.pui-switch-thumb')
+          const from = thumb.getBoundingClientRect().left
+          const end = performance.now() + 350
+          window.between = 0
+          ;(function frame() {
+            const moved = Math.abs(thumb.getBoundingClientRect().left - from)
+            if (moved > 0.5 && moved < 17.5) window.between++
+            if (performance.now() < end) requestAnimationFrame(frame)
+          })()
+        })
+        await act()
+        await page.waitForTimeout(400)
+        return page.evaluate(() => window.between)
+      }
+      const toggle = page.getByRole('switch')
+      for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
+        assert.ok((await glide(() => toggle.click())) > 0)
+        assert.equal(await glide(() => toggle.press('Space')), 0)
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+        assert.equal(await glide(() => toggle.click()), 0)
+      }
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()

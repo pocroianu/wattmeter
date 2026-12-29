@@ -1,5 +1,8 @@
 Package {
     name: "wattmeter"
+    src: "src"
     version: "0.1.0"
+    deps: [Dep { name: "controls", source: .Path { path: "node_modules/@pocroianu/blood-ui/components" } }]
+    ffi: Ffi { symbols: ["view_value","update","energy","cost"] }
     entry: "wattmeter.main"
 }

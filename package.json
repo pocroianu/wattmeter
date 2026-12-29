@@ -5,15 +5,17 @@
   "scripts": {
     "build": "node build-ui.mjs",
     "start": "npm run build && node server.mjs",
+    "test:browser": "node --test browser.test.mjs",
     "test": "node --test web.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/newsreader": "^5.2.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
-    "@pocroianu/blood-ui": "git+https://github.com/pocroianu/blood-ui.git#274a47e92b26599eda295ea2e6e75f45f95d0875"
+    "@pocroianu/blood-ui": "git+https://github.com/pocroianu/blood-ui.git#b93bc48c931eff662528db0366ba3fdfcb7ac9bb"
   },
   "devDependencies": {
+    "binaryen": "134.0.0",
     "esbuild": "^0.28.1",
-    "binaryen": "134.0.0"
+    "playwright-core": "^1.59.1"
   }
 }

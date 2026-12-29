@@ -27,11 +27,11 @@
       <noscript>Enable JavaScript to run the Blood calculator.</noscript>
       <div class="layout">
       <section class="settings pui-card pui-card-normal">
-        <div class="pui-card-head"><h2 class="pui-card-title">Your setup</h2><button class="pui-btn pui-btn-sm pui-btn-ghost" id="reset">Reset</button></div>
+        <div class="pui-card-head"><h2 class="pui-card-title">Your setup</h2><button class="pui-btn pui-btn-sm pui-btn-ghost" id="reset" data-reset>Reset</button></div>
         <div class="pui-segments" role="radiogroup" aria-label="Example profiles">
-          <label class="pui-segment"><input type="radio" name="profile" value="Laptop"><span class="pui-segment-label">Laptop</span></label>
-          <label class="pui-segment"><input type="radio" name="profile" value="Office PC"><span class="pui-segment-label">Office PC</span></label>
-          <label class="pui-segment"><input type="radio" name="profile" value="Gaming PC"><span class="pui-segment-label">Gaming PC</span></label>
+          <label class="pui-segment"><input type="radio" name="profile" value="Laptop" data-choice="1" data-selected="profile"><span class="pui-segment-label">Laptop</span></label>
+          <label class="pui-segment"><input type="radio" name="profile" value="Office PC" data-choice="2" data-selected="profile"><span class="pui-segment-label">Office PC</span></label>
+          <label class="pui-segment"><input type="radio" name="profile" value="Gaming PC" data-choice="3" data-selected="profile"><span class="pui-segment-label">Gaming PC</span></label>
         </div>
         <div class="pui-slider-field pui-nums" data-key="load" data-unit="W" data-factor="1">
           <label class="pui-field-label" for="load">Active power</label>
@@ -49,8 +49,8 @@
           <div class="pui-range-wrap"><input type="range" min="0" max="2000" value="45" aria-label="Idle power slider"></div>
         </div>
         <div class="pui-switch-row">
-          <div class="pui-switch-copy"><label class="pui-switch-label" for="off">Shut down after use</label><span class="pui-switch-desc" id="hint"></span></div>
-          <button role="switch" aria-checked="false" aria-describedby="hint" id="off" class="pui-switch"><span class="pui-switch-thumb"></span></button>
+          <div class="pui-switch-copy"><label class="pui-switch-label" for="off">Shut down after use</label><span class="pui-switch-desc" id="hint"><span data-show="off" data-when="0">The PC stays idle for the remaining hours.</span><span data-show="off" data-when="1" hidden>Uses 0 W outside active hours.</span></span></div>
+          <button role="switch" aria-checked="false" aria-describedby="hint" id="off" data-key="off" class="pui-switch"><span class="pui-switch-thumb"></span></button>
         </div>
         <div class="pui-slider-field pui-nums" data-key="rate" data-unit="RON/kWh" data-factor="1000">
           <label class="pui-field-label" for="rate">Electricity price</label>
@@ -60,7 +60,7 @@
         <p class="caption">Use the all-in rate from your bill. The default is an example.</p>
       </section>
       <section class="bill pui-nums" aria-label="Electricity cost">
-        <svg class="computer" viewBox="0 0 170 150" fill="none" stroke="currentColor"
+        <svg class="computer" data-class="portable" data-match="profile" data-when="1" viewBox="0 0 170 150" fill="none" stroke="currentColor"
     stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
     <g transform="translate(10 4)">
       <path opacity=".3" stroke-dasharray="3 5" d="M1 106 75 66 155 108 81 148Z"/>
@@ -77,18 +77,22 @@
     </g>
   </svg>
         <div>Estimated monthly cost</div>
-        <output id="month"><span id="amount"></span> <small>RON</small></output>
-        <div class="annual"><span id="annual"></span> RON per year</div>
+        <output id="month"><span id="amount" data-text="{monthly:money}"></span> <small>RON</small></output>
+        <div class="annual"><span id="annual" data-text="{annual:money}"></span> RON per year</div>
       </section>
       <section class="usage pui-card pui-card-normal">
-        <div class="pui-card-head"><h2 class="pui-card-title">Daily energy</h2><strong id="daily" class="pui-nums"></strong></div>
-        <div class="bars" id="chart" role="img"></div>
+        <div class="pui-card-head"><h2 class="pui-card-title">Daily energy</h2><strong id="daily" data-text="{daily:kwh}" class="pui-nums"></strong></div>
+        <div class="bars" id="chart" data-columns="24" data-values="watts" data-series="series" data-classes="active idle" data-label="{hours} hours at {load} watts, {rest} hours at {standby} watts" role="img"></div>
         <p class="caption">One bar per hour, grouped by power state.</p>
         <dl class="pui-list">
-          <div class="pui-list-row pui-row-normal"><dt class="pui-row-label"><span><i class="active"></i><span id="active-label"></span></span></dt><dd class="pui-row-value pui-nums" id="active-energy"></dd></div>
-          <div class="pui-list-row pui-row-normal"><dt class="pui-row-label"><span><i class="idle"></i><span id="idle-label"></span></span></dt><dd class="pui-row-value pui-nums" id="idle-energy"></dd></div>
+          <div class="pui-list-row pui-row-normal"><dt class="pui-row-label"><span><i class="active"></i><span id="active-label" data-text="Active for {hours} h"></span></span></dt><dd class="pui-row-value pui-nums" id="active-energy" data-text="{active:kwh}"></dd></div>
+          <div class="pui-list-row pui-row-normal"><dt class="pui-row-label"><span><i class="idle"></i><span id="idle-label"><span data-show="off" data-when="0" data-text="Idle for {rest} h"></span><span data-show="off" data-when="1" data-text="Off for {rest} h" hidden></span></span></span></dt><dd class="pui-row-value pui-nums" id="idle-energy" data-text="{other:kwh}"></dd></div>
         </dl>
-        <p class="saving" id="saving"></p>
+        <p class="saving" id="saving">
+          <span data-show="message" data-when="0" hidden>There is no idle cost at these settings.</span>
+          <span data-show="message" data-when="1" hidden>Shutting down could save <b data-text="{savings:money} RON"></b> per month.</span>
+          <span data-show="message" data-when="2" hidden>Shutting down saves <b data-text="{savings:money} RON"></b> per month.</span>
+        </p>
       </section>
       </div>
       <p class="notes">Estimates assume the same routine for 30 days per month and 365 days per year. Fixed fees are excluded.</p>

@@ -1,0 +1,71 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium, firefox, webkit } from 'playwright-core'
+import { existsSync } from 'node:fs'
+
+for (const name of (process.env.BROWSERS || 'chrome').split(',')) {
+  test(name + ' calculator under strict script policy', async () => {
+    const browser = await (name === 'chrome' ? chromium : { firefox, webkit }[name]).launch(
+      name === 'chrome' ? { channel: 'chrome' } : {},
+    )
+    try {
+      const page = await browser.newPage({ viewport: { width: 390, height: 810 } })
+      page.setDefaultTimeout(5000)
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      const url = 'https://localhost/wattmeter/'
+      await page.route(url + '**', (route) => {
+        const path =
+          'dist/' + (new URL(route.request().url()).pathname.slice('/wattmeter/'.length) || 'index.html')
+        if (!existsSync(path) || path.endsWith('.wasm')) return route.abort()
+        return route.fulfill({
+          path,
+          headers: {
+            'Content-Security-Policy':
+              "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:",
+          },
+        })
+      })
+      await page.goto(url)
+      const amount = async (expected) => assert.equal(await page.innerText('#amount'), expected)
+      const type = async (id, value) => {
+        await page.fill('#' + id, value)
+        await page.press('#' + id, 'Enter')
+      }
+      await amount('89.70')
+      assert.equal(await page.innerText('#annual'), '1,091.35')
+      assert.equal(await page.locator('#chart .active').count(), 4)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page.getByRole('radio', { name: 'Laptop', exact: true }).click()
+      await amount('17.16')
+      await page.getByRole('switch').press('Space')
+      await amount('14.04')
+      assert.match(await page.innerText('#saving'), /saves 3.12 RON/)
+      await type('rate', '1,250')
+      await amount('13.50')
+      await page.getByRole('radio', { name: 'Office PC', exact: true }).click()
+      await amount('33.00')
+      await page.getByRole('slider', { name: 'Active hours per day slider' }).press('End')
+      await amount('99.00')
+      assert.equal(await page.locator('#chart .active').count(), 24)
+      assert.match(await page.innerText('#saving'), /no idle cost/)
+      await type('load', '2000')
+      await type('rate', '10')
+      await amount('14,400.00')
+      assert.equal(await page.innerText('#annual'), '175,200.00')
+      await type('hours', '0')
+      await amount('0.00')
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.click('#reset')
+      await amount('89.70')
+      assert.equal(await page.getAttribute('#off', 'aria-checked'), 'false')
+      assert.equal(await page.inputValue('#rate'), '1.3')
+      await page.click('[data-mode=dark]')
+      await page.reload()
+      assert.equal(await page.getAttribute('#root', 'data-theme'), 'dark')
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  })
+}

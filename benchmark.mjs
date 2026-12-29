@@ -18,12 +18,11 @@ function run(engine,rows) {
   }
   return {sum,ms:performance.now()-start}
 }
-const big = inputs.map(row=>row.map(BigInt))
 const results=[[],[],[]]
 const expected=run(plain,inputs).sum
 for(let round=0;round<18;round++) for(let j=0;j<3;j++){
   const i=(round+j)%3
-  const r=run(implementations[i],i===2?big:inputs)
+  const r=run(implementations[i],inputs)
   assert.equal(r.sum,expected)
   if(round>=3) results[i].push(r.ms)
 }

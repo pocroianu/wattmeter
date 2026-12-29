@@ -17,8 +17,8 @@ export const server = http.createServer((req,res) => {
   }
   if (req.headers.host !== '127.0.0.1:'+req.socket.localPort) return send(403,'Local access only')
   if (req.method !== 'GET') return send(405,'GET only')
-  if (pages.has(req.url)) return send(200,...pages.get(req.url))
   const [path,query] = req.url.split('?')
+  if (pages.has(path)) return send(200,...pages.get(path))
   if (path !== '/estimate') return send(404,'Not found')
   const params = new URLSearchParams(query)
   const args = ['load','idle','hours','rate'].map(k=>params.get(k))

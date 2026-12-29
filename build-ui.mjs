@@ -1,5 +1,6 @@
 import { build } from 'esbuild'
-import { copyFileSync, renameSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { copyFileSync, renameSync, readFileSync, writeFileSync } from 'node:fs'
 
 await build({
   entryPoints: ['app.js'], outdir: 'dist', bundle: true, minify: true,
@@ -7,7 +8,13 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' },
 })
 renameSync('dist/app.css', 'dist/style.css')
-for (const name of ['index.html', 'meter.wasm']) copyFileSync(name, 'dist/'+name)
+copyFileSync('meter.wasm', 'dist/meter.wasm')
+let html = readFileSync('index.html', 'utf8')
+for (const name of ['app.js', 'style.css']) {
+  const hash = createHash('sha256').update(readFileSync('dist/'+name)).digest('hex').slice(0,12)
+  html = html.replace('./'+name, './'+name+'?v='+hash)
+}
+writeFileSync('dist/index.html', html)
 for (const font of ['newsreader','plus-jakarta-sans']) {
   copyFileSync('node_modules/@fontsource-variable/'+font+'/LICENSE', 'dist/'+font+'-license.txt')
 }

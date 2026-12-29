@@ -1,4 +1,4 @@
-import {fallback} from './fallback.mjs'
+import * as generated from './meter.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -21,14 +21,14 @@ test('zero usage, free tariff and maximum values',()=>{
   assert.equal(cost(energy(2000n,24n),10000n,365n),17520000n)
 })
 
-test('fallback matches Blood across the full daily hour range',()=>{
+test('static JS matches Blood across the full daily hour range',()=>{
   for (let h=0n; h<=24n; h++) {
     for (const watts of [0n,1n,45n,350n,2000n]) {
       const wh = energy(watts,h)
-      assert.equal(fallback.energy(watts,h),wh)
+      assert.equal(generated.energy(Number(watts),Number(h)),Number(wh))
       for (const rate of [0n,1n,500n,1300n,10000n]) {
         for (const days of [30n,365n]) {
-          assert.equal(fallback.cost(wh,rate,days),cost(wh,rate,days))
+          assert.equal(generated.cost(Number(wh),Number(rate),Number(days)),Number(cost(wh,rate,days)))
         }
       }
     }

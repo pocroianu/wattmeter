@@ -10,12 +10,10 @@
   "dependencies": {
     "@fontsource-variable/newsreader": "^5.2.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
-    "@pocroianu/blood-ui": "git+https://github.com/pocroianu/blood-ui.git#e3dd8b6ea9ea48968c3c8a804b513004051af597",
-    "@pocroianu/ui": "git+https://github.com/pocroianu/ui.git#ce3803053e4ae30db1e36b9b1a04f2581970231d",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "@pocroianu/blood-ui": "git+https://github.com/pocroianu/blood-ui.git#274a47e92b26599eda295ea2e6e75f45f95d0875"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "binaryen": "134.0.0"
   }
 }

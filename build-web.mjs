@@ -27,3 +27,18 @@ const source = join(dir,'meter.ll')
 writeFileSync(source,parts.join('\n'))
 run('uvx','--from','ziglang==0.15.2','python','-m','ziglang','cc','-target','wasm32-freestanding',
   '-nostdlib','-Oz','-Wl,--no-entry','-Wl,--export=energy','-Wl,--export=cost','-Wl,--strip-all',source,'-o','meter.wasm')
+
+// Narrow the browser ABI only. All products still use Blood's checked u64 math.
+// At 2 kW, 24 hours, 10 RON/kWh and 365 days the largest result is 17,520,000 bani.
+const numeric = parts.map(part=>part.replace(/define i64 @(energy|cost)/,'define internal i64 @wide_$1'))
+for (const [name,args] of [['energy',['a','b']],['cost',['a','b','c']]]) {
+  numeric.push('define i32 @'+name+'('+args.map(a=>'i32 %'+a).join(',')+') {',
+    ...args.map(a=>'%wide'+a+' = zext i32 %'+a+' to i64'),
+    '%result = call i64 @wide_'+name+'('+args.map(a=>'i64 %wide'+a).join(',')+')',
+    '%out = trunc i64 %result to i32','ret i32 %out','}')
+}
+writeFileSync(source,numeric.join('\n'))
+const target = join(dir,'browser.wasm')
+run('uvx','--from','ziglang==0.15.2','python','-m','ziglang','cc','-target','wasm32-freestanding',
+  '-nostdlib','-Oz','-Wl,-z,stack-size=65536','-Wl,--no-entry','-Wl,--export=energy','-Wl,--export=cost','-Wl,--strip-all',source,'-o',target)
+run(process.execPath,'node_modules/binaryen/bin/wasm2js',target,'-O3','-o','meter.js')

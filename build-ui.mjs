@@ -4,10 +4,11 @@ import { copyFileSync, renameSync, readFileSync, writeFileSync } from 'node:fs'
 
 await build({
   entryPoints: ['app.js'], outdir: 'dist', bundle: true, minify: true,
-  jsx: 'automatic', loader: { '.js': 'jsx', '.woff2': 'file' },
-  define: { 'process.env.NODE_ENV': '"production"' },
+  loader: { '.woff2': 'file' },
+
 })
 renameSync('dist/app.css', 'dist/style.css')
+copyFileSync('node_modules/@pocroianu/blood-ui/UI-LICENSE','dist/UI-LICENSE.txt')
 copyFileSync('meter.wasm', 'dist/meter.wasm')
 let html = readFileSync('index.html', 'utf8')
 for (const name of ['app.js', 'style.css']) {

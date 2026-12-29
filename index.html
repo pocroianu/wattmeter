@@ -10,6 +10,93 @@
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <div id="root">Loading Wattmeter&hellip;</div>
+  <div class="pui-root pui-shell" id="root" data-theme="system">
+    <header class="pui-header"><div class="pui-wrap pui-header-inner">
+      <div class="pui-brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="9" fill="var(--pui-accent)"/>
+    <path fill="var(--pui-on-accent)" d="M18 4 7 18h8l-1 10 11-15h-9z"/></svg>Wattmeter</div>
+      <div class="pui-theme-toggle" role="group" aria-label="Color theme">
+        <button class="pui-theme-option" data-mode="light">Light</button>
+        <button class="pui-theme-option" data-mode="dark">Dark</button>
+        <button class="pui-theme-option" data-mode="system">System</button>
+      </div>
+    </div></header>
+    <main class="pui-main pui-wrap">
+      <h1>What does your PC cost to run?</h1>
+      <p class="intro">Pick a starting profile or enter the power you measure at the wall.</p>
+      <noscript>Enable JavaScript to run the Blood calculator.</noscript>
+      <div class="layout">
+      <section class="settings pui-card pui-card-normal">
+        <div class="pui-card-head"><h2 class="pui-card-title">Your setup</h2><button class="pui-btn pui-btn-sm pui-btn-ghost" id="reset">Reset</button></div>
+        <div class="pui-segments" role="radiogroup" aria-label="Example profiles">
+          <label class="pui-segment"><input type="radio" name="profile" value="Laptop"><span class="pui-segment-label">Laptop</span></label>
+          <label class="pui-segment"><input type="radio" name="profile" value="Office PC"><span class="pui-segment-label">Office PC</span></label>
+          <label class="pui-segment"><input type="radio" name="profile" value="Gaming PC"><span class="pui-segment-label">Gaming PC</span></label>
+        </div>
+        <div class="pui-slider-field pui-nums" data-key="load" data-unit="W" data-factor="1">
+          <label class="pui-field-label" for="load">Active power</label>
+          <div class="pui-input-box"><input id="load" type="text" inputmode="decimal" aria-describedby="load-unit"><span class="pui-affix" id="load-unit">W</span></div>
+          <div class="pui-range-wrap"><input type="range" min="0" max="2000" value="350" aria-label="Active power slider"></div>
+        </div>
+        <div class="pui-slider-field pui-nums" data-key="hours" data-unit="h" data-factor="1">
+          <label class="pui-field-label" for="hours">Active hours per day</label>
+          <div class="pui-input-box"><input id="hours" type="text" inputmode="decimal" aria-describedby="hours-unit"><span class="pui-affix" id="hours-unit">h</span></div>
+          <div class="pui-range-wrap"><input type="range" min="0" max="24" value="4" aria-label="Active hours per day slider"></div>
+        </div>
+        <div class="pui-slider-field pui-nums" data-key="idle" data-unit="W" data-factor="1">
+          <label class="pui-field-label" for="idle">Idle power</label>
+          <div class="pui-input-box"><input id="idle" type="text" inputmode="decimal" aria-describedby="idle-unit"><span class="pui-affix" id="idle-unit">W</span></div>
+          <div class="pui-range-wrap"><input type="range" min="0" max="2000" value="45" aria-label="Idle power slider"></div>
+        </div>
+        <div class="pui-switch-row">
+          <div class="pui-switch-copy"><label class="pui-switch-label" for="off">Shut down after use</label><span class="pui-switch-desc" id="hint"></span></div>
+          <button role="switch" aria-checked="false" aria-describedby="hint" id="off" class="pui-switch"><span class="pui-switch-thumb"></span></button>
+        </div>
+        <div class="pui-slider-field pui-nums" data-key="rate" data-unit="RON/kWh" data-factor="1000">
+          <label class="pui-field-label" for="rate">Electricity price</label>
+          <div class="pui-input-box"><input id="rate" type="text" inputmode="decimal" aria-describedby="rate-unit"><span class="pui-affix" id="rate-unit">RON/kWh</span></div>
+          <div class="pui-range-wrap"><input type="range" min="0" max="10000" value="1300" aria-label="Electricity price slider"></div>
+        </div>
+        <p class="caption">Use the all-in rate from your bill. The default is an example.</p>
+      </section>
+      <section class="bill pui-nums" aria-label="Electricity cost">
+        <svg class="computer" viewBox="0 0 170 150" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <g transform="translate(10 4)">
+      <path opacity=".3" stroke-dasharray="3 5" d="M1 106 75 66 155 108 81 148Z"/>
+      <g transform="matrix(1 .5 0 1 20 9)">
+        <path class="desktop" d="M38 66v15l-15 8h43l13-7-21-2V66" fill="var(--screen)"/>
+        <rect x="4" y="-2" width="100" height="70" rx="5" fill="var(--screen)"/>
+        <rect width="100" height="70" rx="5" fill="var(--screen)"/>
+        <path opacity=".45" d="M7 7h86v50H7z"/>
+        <path stroke-width="3" d="M15 34h18l7-12 9 22 9-30 6 20h20"/>
+        <path d="M47 64h6"/>
+        <path class="laptop" d="M0 70h100l-20 23H-19Z" fill="var(--screen)"/>
+      </g>
+      <path class="desktop" d="m22 103 58 29 15-8-58-29z" fill="var(--screen)"/>
+    </g>
+  </svg>
+        <div>Estimated monthly cost</div>
+        <output id="month"><span id="amount"></span> <small>RON</small></output>
+        <div class="annual"><span id="annual"></span> RON per year</div>
+      </section>
+      <section class="usage pui-card pui-card-normal">
+        <div class="pui-card-head"><h2 class="pui-card-title">Daily energy</h2><strong id="daily" class="pui-nums"></strong></div>
+        <div class="bars" id="chart" role="img"></div>
+        <p class="caption">One bar per hour, grouped by power state.</p>
+        <dl class="pui-list">
+          <div class="pui-list-row pui-row-normal"><dt class="pui-row-label"><span><i class="active"></i><span id="active-label"></span></span></dt><dd class="pui-row-value pui-nums" id="active-energy"></dd></div>
+          <div class="pui-list-row pui-row-normal"><dt class="pui-row-label"><span><i class="idle"></i><span id="idle-label"></span></span></dt><dd class="pui-row-value pui-nums" id="idle-energy"></dd></div>
+        </dl>
+        <p class="saving" id="saving"></p>
+      </section>
+      </div>
+      <p class="notes">Estimates assume the same routine for 30 days per month and 365 days per year. Fixed fees are excluded.</p>
+    </main>
+    <footer class="pui-footer"><div class="pui-wrap pui-footer-inner">
+      <span>Calculated locally with <a href="https://github.com/pocroianu/blood-ui">Blood UI</a> and Blood compiled to JavaScript.</span>
+      <a href="https://github.com/pocroianu/wattmeter">Source on GitHub</a>
+    </div></footer>
+  </div>
 </body>
 </html>

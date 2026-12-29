@@ -118,3 +118,10 @@ p { margin: 0; color: var(--pui-muted) }
   .computer,.pui-brand svg { display: none }
   .pui-theme-option { padding: .25rem }
 }
+
+.pui-segment:has(:checked), .pui-theme-option[aria-pressed=true] {
+  background: var(--pui-paper); color: var(--pui-ink); box-shadow: var(--pui-shadow-sm);
+}
+.pui-segment input { width: 100%; height: 100% }
+.pui-segment-label { pointer-events: none }
+.computer:not(.portable) .laptop, .computer.portable .desktop { display: none }

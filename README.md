@@ -10,8 +10,14 @@ Use Node.js 24+ and run `npm ci` followed by `npm start`, then open http://127.0
 
 ## Build
 
-The checked-in meter.wasm contains the energy and cost functions from main.blood. With Blood 0.0.26 and uv on PATH, run `node build-web.mjs` to check and test Blood, extract the two numeric functions from LLVM IR and compile them with Zig 0.15.2. Set BLOOD to the compiler path if needed. The extraction depends on this compiler version. Rebuild and commit meter.wasm after changing the calculations.
+Blood supplies energy and billing logic in main.blood. The browser runs meter.js, compiled from Blood through LLVM, WebAssembly and Binaryen. WebAssembly compilation is blocked by the live site's content security policy. The generated static JavaScript uses 32-bit inputs and outputs within the UI limits and 64-bit intermediate products. The WebAssembly reference module is retained for parity tests.
 
-The sliders, switch, reset button, cost counter and chart use [Blood UI](https://github.com/pocroianu/blood-ui). Blood UI ships static JavaScript compiled from Blood for browsers with restrictive WebAssembly policies. The app shell, themes and styling use [@pocroianu/ui](https://github.com/pocroianu/ui) with self-hosted Newsreader and Plus Jakarta Sans. Run `npm run build` to bundle it into `dist/`. GitHub Actions tests the module, builds the interface and publishes that directory on each push to main.
+With Blood 0.0.26 and uv on PATH, run `node build-web.mjs` to check Blood, run VM tests and regenerate meter.wasm and meter.js. Set BLOOD to the compiler path if needed. The LLVM extraction depends on this compiler version. Run npm test and commit both outputs after changing calculations.
 
-The Windows native experiment is optional. build.cmd expects Blood in ../.toolchain/bin and LLVM-MinGW in ../.llvm/bin. Run it before `node --test test.mjs` to exercise the local /estimate endpoint. The published app uses no backend. When WebAssembly is blocked or unavailable, the browser uses the integer JavaScript implementation in fallback.mjs. The footer identifies the active engine.
+[Blood UI](https://github.com/pocroianu/blood-ui) provides control logic compiled from Blood and native DOM bindings. HTML and CSS define the layout. app.js connects the controls, themes, profiles, chart, formatting and calculated results. Neither project requires React. Run npm run build to bundle into dist. GitHub Actions tests and deploys on push to main.
+
+## Performance checks
+
+Run `node benchmark.mjs` to compare plain JavaScript Number arithmetic, static Blood output and the WebAssembly API. Each of 15 timed batches after three warmups sums 409,600 energy and cost pairs from identical inputs. The harness checks the sums. WebAssembly uses BigInt arguments and converts results back to Number. These timings include API overhead and do not measure native Blood speed.
+
+The Windows native experiment is optional. build.cmd expects Blood in ../.toolchain/bin and LLVM-MinGW in ../.llvm/bin. Run it before node --test test.mjs to exercise the local /estimate endpoint. The published app uses no backend.

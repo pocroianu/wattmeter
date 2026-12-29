@@ -1,9 +1,10 @@
 import { fallback } from './fallback.mjs'
+import { Button, Switch, NumberSliderInput, Counter, BarChart } from '@pocroianu/blood-ui'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  AppShell, Header, Footer, ThemeProvider, ThemeToggle, Card, Button, Switch,
-  NumberSliderInput, SegmentedControl, BreakdownList, BreakdownRow,
+  AppShell, Header, Footer, ThemeProvider, ThemeToggle, Card,
+  SegmentedControl, BreakdownList, BreakdownRow,
 } from '@pocroianu/ui'
 import '@pocroianu/ui/styles.css'
 import './style.css'
@@ -45,22 +46,17 @@ function Results({ meter, setup, rate, off, profile }) {
   const cost = (wh,days) => meter.cost(wh, price, days)
   const month = cost(active+rest,30n)
   const saving = cost(active+potential,30n)-cost(active,30n)
-  const peak = Math.max(hours ? load : 0, hours < 24 && !off ? idle : 0, 1)
+  const watts = Array.from({length:24}, (_,i)=>i<hours ? load : off ? 0 : idle)
   return <>
     <section className="bill pui-nums" aria-label="Electricity cost">
       <Computer laptop={profile === 'Laptop'}/>
       <div>Estimated monthly cost</div>
-      <output id="month">{money(month)} <small>RON</small></output>
+      <output id="month"><Counter value={Number(month)} duration={0} format={money}/> <small>RON</small></output>
       <div className="annual">{money(cost(active+rest,365n))} RON per year</div>
     </section>
     <Card className="usage" title="Daily energy" action={<strong className="pui-nums">{kwh(active+rest)}</strong>}>
-      <div className="bars" aria-hidden="true">
-        {Array.from({length:24},(_,i) => {
-          const watts = i<hours ? load : off ? 0 : idle
-          return <span key={i} className={i<hours ? 'active' : 'idle'}
-            style={{height: (watts/peak*100)+'%'}}/>
-        })}
-      </div>
+      <BarChart values={watts} className="bars" barClass={i=>i<hours ? 'active' : 'idle'}
+        label={hours+' hours at '+load+' watts, '+(24-hours)+' hours at '+(off ? 0 : idle)+' watts'}/>
       <p className="caption">One bar per hour, grouped by power state.</p>
       <BreakdownList>
         <BreakdownRow label={<><i className="active"/>Active for {hours} h</>} value={kwh(active)}/>
@@ -81,10 +77,10 @@ function Calculator({meter}) {
   function reset() { setSetup(defaults); setRate(1.3); setOff(false) }
   function field(key,label,max,suffix) {
     return <NumberSliderInput label={label} value={setup[key]} min={0} max={max} suffix={suffix}
-      locale="en-GB" onChange={value=>setSetup(prev=>prev[key]===value ? prev : {...prev,[key]:value})}/>
+      onChange={value=>setSetup(prev=>prev[key]===value ? prev : {...prev,[key]:value})}/>
   }
   return <div className="layout">
-    <Card className="settings" title="Your setup" action={<Button variant="ghost" size="sm" onClick={reset}>Reset</Button>}>
+    <Card className="settings" title="Your setup" action={<Button onClick={reset}>Reset</Button>}>
       <SegmentedControl label="Example profiles" value={profile || ''}
         options={Object.keys(profiles).map(value=>({value,label:value}))}
         onChange={key=>setSetup(profiles[key])}/>
@@ -93,7 +89,7 @@ function Calculator({meter}) {
       {field('idle','Idle power',2000,'W')}
       <Switch label="Shut down after use" checked={off} onCheckedChange={setOff}
         description={off ? 'Uses 0 W outside active hours.' : 'The PC stays idle for the remaining hours.'}/>
-      <NumberSliderInput label="Electricity price" locale="en-GB" suffix="RON/kWh"
+      <NumberSliderInput label="Electricity price" suffix="RON/kWh"
         min={0} max={10} step={0.001} value={rate} onChange={setRate}/>
       <p className="caption">Use the all-in rate from your bill. The default is an example.</p>
     </Card>
@@ -107,7 +103,7 @@ function App({meter}) {
     <path fill="var(--pui-on-accent)" d="M18 4 7 18h8l-1 10 11-15h-9z"/></svg>Wattmeter</>
   return <ThemeProvider storageKey="wattmeter-theme">
     <AppShell header={<Header brand={brand} actions={<ThemeToggle/>}/>}
-      footer={<Footer><span>Calculated on your device with {meter === fallback ? 'JavaScript' : 'Blood and WebAssembly'}.</span>
+      footer={<Footer><span>Controls by <a href="https://github.com/pocroianu/blood-ui">Blood UI</a>. Calculated locally with {meter === fallback ? 'JavaScript' : 'Blood and WebAssembly'}.</span>
         <a href="https://github.com/pocroianu/wattmeter">Source on GitHub</a></Footer>}>
       <div className="pui-wrap">
         <h1>What does your PC cost to run?</h1>

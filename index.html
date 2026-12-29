@@ -15,10 +15,10 @@
       <div class="pui-brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
     <rect width="32" height="32" rx="9" fill="var(--pui-accent)"/>
     <path fill="var(--pui-on-accent)" d="M18 4 7 18h8l-1 10 11-15h-9z"/></svg>Wattmeter</div>
-      <div class="pui-theme-toggle" role="group" aria-label="Color theme">
-        <button class="pui-theme-option" data-mode="light">Light</button>
-        <button class="pui-theme-option" data-mode="dark">Dark</button>
-        <button class="pui-theme-option" data-mode="system">System</button>
+      <div class="pui-theme-toggle" role="radiogroup" aria-label="Color theme">
+        <button type="button" role="radio" class="pui-theme-option" data-mode="light">Light</button>
+        <button type="button" role="radio" class="pui-theme-option" data-mode="dark">Dark</button>
+        <button type="button" role="radio" class="pui-theme-option" data-mode="system">System</button>
       </div>
     </div></header>
     <main class="pui-main pui-wrap">
@@ -59,7 +59,7 @@
         </div>
         <p class="caption">Use the all-in rate from your bill. The default is an example.</p>
       </section>
-      <section class="bill pui-nums" aria-label="Electricity cost">
+      <section class="bill pui-result pui-nums" aria-label="Electricity cost">
         <svg class="computer" data-class="portable" data-match="profile" data-when="1" viewBox="0 0 170 150" fill="none" stroke="currentColor"
     stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
     <g transform="translate(10 4)">
@@ -76,13 +76,13 @@
       <path class="desktop" d="m22 103 58 29 15-8-58-29z" fill="var(--screen)"/>
     </g>
   </svg>
-        <div>Estimated monthly cost</div>
-        <output id="month"><span id="amount" data-text="{monthly:money}"></span> <small>RON</small></output>
-        <div class="annual"><span id="annual" data-text="{annual:money}"></span> RON per year</div>
+        <div class="pui-result-label">Estimated monthly cost</div>
+        <output class="pui-result-value" id="month"><span id="amount" data-text="{monthly:money}"></span> <small>RON</small></output>
+        <div class="pui-result-context"><span id="annual" data-text="{annual:money}"></span> RON per year</div>
       </section>
       <section class="usage pui-card pui-card-normal">
         <div class="pui-card-head"><h2 class="pui-card-title">Daily energy</h2><strong id="daily" data-text="{daily:kwh}" class="pui-nums"></strong></div>
-        <div class="bars" id="chart" data-columns="24" data-values="watts" data-series="series" data-classes="active idle" data-label="{hours} hours at {load} watts, {rest} hours at {standby} watts" role="img"></div>
+        <div class="pui-columns" id="chart" data-columns="24" data-values="watts" data-series="series" data-classes="active idle" data-label="{hours} hours at {load} watts, {rest} hours at {standby} watts" role="img"></div>
         <p class="caption">One bar per hour, grouped by power state.</p>
         <dl class="pui-list">
           <div class="pui-list-row pui-row-normal"><dt class="pui-row-label"><span><i class="active"></i><span id="active-label" data-text="Active for {hours} h"></span></span></dt><dd class="pui-row-value pui-nums" id="active-energy" data-text="{active:kwh}"></dd></div>

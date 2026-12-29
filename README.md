@@ -10,7 +10,7 @@ Use Node.js 24+ and run `npm ci` followed by `npm start`, then open http://127.0
 
 ## Build
 
-[Blood UI](https://github.com/pocroianu/blood-ui/tree/main/components) supplies reusable numeric fields, switches, split charts and the DOM adapter. src/view.blood defines the model transitions, presets, chart data, savings messages and result selectors. src/main.blood supplies the shared billing functions and optional native CLI. The field and output arrays in app.js match the one-based indices in the Blood view. HTML and CSS provide the layout. JavaScript connects native controls, local preferences and number formatting.
+[Blood UI](https://github.com/pocroianu/blood-ui/tree/main/components) supplies reusable numeric fields, switches, split charts and the DOM adapter. [Pocroianu UI](https://github.com/pocroianu/ui) supplies the styles and the theme toggle behavior. src/view.blood defines the model transitions, presets, chart data, savings messages and result selectors. src/main.blood supplies the shared billing functions and optional native CLI. The field and output arrays in app.js match the one-based indices in the Blood view. HTML and CSS provide the layout. JavaScript connects native controls, local preferences and number formatting.
 
 Run npm ci first. The workspace references the controls package inside the pinned npm dependency. With Blood 0.0.26, Clang and wasm-ld available, run node build-web.mjs. Set BLOOD, BLOOD_CC and BLOOD_WASM_LD to absolute paths if needed. The script runs checks and VM tests, builds a freestanding library and generates meter.wasm and meter.js using Binaryen. Commit both outputs. The live script policy blocks WebAssembly compilation, so the browser runs the static JavaScript output.
 

@@ -1,21 +1,16 @@
 @font-face {
-  font-family: "Newsreader";
-  src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: "Archivo";
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
 }
 .pui-shell { --pui-max-w: 1080px }
-.pui-brand { font-size: 1.15rem; font-weight: 750 }
 a { color: var(--pui-accent); text-underline-offset: .2em }
 h1 {
-  font: 520 clamp(2.4rem,5vw,3.8rem)/1.02 var(--pui-font-display);
-  letter-spacing: -.045em;
+  font: 700 clamp(2.4rem,5.6vw,4.4rem)/1 var(--pui-font-display);
+  font-stretch: var(--pui-font-wide);
+  letter-spacing: -.055em;
   margin: clamp(2rem,5vh,4rem) 0 .45rem;
   text-wrap: balance;
 }
@@ -47,18 +42,10 @@ p { margin: 0; color: var(--pui-muted) }
 .notes { margin: 1.2rem 0 2.25rem }
 .bill {
   grid-area: cost;
-  --screen: color-mix(in srgb,var(--pui-code-bg) 65%,var(--pui-series-0));
-  background: linear-gradient(115deg,var(--screen),color-mix(in srgb,var(--pui-code-bg) 86%,var(--pui-accent)));
-  color: var(--pui-code-ink);
-  border-radius: var(--pui-radius);
-  padding: 1.8rem;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  font-weight: 550;
+  --screen: var(--pui-result-bg);
 }
 .computer {
-  color: color-mix(in srgb,var(--pui-code-ink) 70%,var(--pui-accent));
+  color: var(--pui-result-line);
   position: absolute;
   width: 31%;
   top: 50%;
@@ -66,21 +53,10 @@ p { margin: 0; color: var(--pui-muted) }
   transform: translateY(-50%);
   z-index: -1;
 }
-.bill output { display: block; font-size: clamp(2rem,4.6vw,3.45rem); font-weight: 670; letter-spacing: -.05em; margin: .25rem 0 }
-.bill small { margin-left: .2rem; font-size: 1rem; letter-spacing: normal }
-.annual { font-size: .9rem; font-weight: 450 }
+.bill small { font-size: .45em; letter-spacing: -.03em }
 .usage { grid-area: usage; display: flex; flex-direction: column }
-.usage strong { color: var(--pui-accent); font-size: 1.15rem }
-.bars {
-  display: flex;
-  align-items: end;
-  gap: 1%;
-  height: 6rem;
-  margin: .5rem 0;
-  background: repeating-linear-gradient(var(--pui-line) 0 1px, transparent 1px 25%);
-  border-bottom: 1px solid var(--pui-line);
-}
-.bars span { flex: 1; border-radius: 4px 4px 0 0 }
+.usage strong { color: var(--pui-accent); font-size: 1.35rem; font-stretch: var(--pui-font-wide); letter-spacing: -.04em }
+.usage .pui-columns { margin: .5rem 0 }
 .active { background: var(--pui-series-0) }
 .idle { background: var(--pui-series-2) }
 .usage i { display: inline-block; width: .65rem; height: .65rem; margin-right: .55rem; border-radius: 50% }
@@ -97,7 +73,6 @@ p { margin: 0; color: var(--pui-muted) }
 @media (max-width: 880px) {
   .layout { grid-template-columns: minmax(0,1fr); grid-template-areas: "cost" "controls" "usage"; gap: 1rem }
   .pui-shell { --pui-max-w: 620px }
-  .bill output { font-size: clamp(1.95rem,7.3vw,2.8rem) }
   .computer { max-width: 145px }
 }
 @media (max-width: 520px) {
@@ -111,17 +86,11 @@ p { margin: 0; color: var(--pui-muted) }
   .settings .pui-slider-field:last-of-type { grid-template-columns: 1fr 8.7rem }
   .settings .pui-affix { font-size: .72rem }
   .intro { font-size: .92rem; margin-bottom: 1.2rem }
-  .annual { font-size: .8rem }
-  .bill small { font-size: .82rem }
 }
 @media (max-width: 380px) {
   .computer,.pui-brand svg { display: none }
   .pui-theme-option { padding: .25rem }
 }
 
-.pui-segment:has(:checked), .pui-theme-option[aria-pressed=true] {
-  background: var(--pui-paper); color: var(--pui-ink); box-shadow: var(--pui-shadow-sm);
-}
-.pui-segment input { width: 100%; height: 100% }
 .pui-segment-label { pointer-events: none }
 .computer:not(.portable) .laptop, .computer.portable .desktop { display: none }

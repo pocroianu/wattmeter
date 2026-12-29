@@ -1,0 +1,7 @@
+ir/
+irweb/
+*.exe
+*.o
+dist/
+.blood/
+.zig-cache/

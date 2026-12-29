@@ -1,0 +1,37 @@
+namespace wattmeter
+
+fn energy(watts: u64, hours: u64) -> u64 {
+    watts * hours
+}
+
+fn cost(wh: u64, rate: u64, days: u64) -> u64 {
+    (wh * rate * days + 5000) / 10000
+}
+
+// Whole watts, hours per day and thousandths of RON/kWh.
+fn estimate(load: u64, idle: u64, hours: u64, rate: u64) -> str {
+    if load > 2000 || idle > 2000 || hours > 24 || rate > 10000 {
+        return "invalid"
+    }
+    let busy = energy(load, hours)
+    let rest = energy(idle, 24 - hours)
+    let wh = busy + rest
+    let month = cost(wh, rate, 30)
+    let year = cost(wh, rate, 365)
+    "${busy} ${rest} ${month} ${year}"
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let a = std.os.args()
+        if a.len() == 4 {
+            let result = estimate(std.num.parse_u64(a[0])?, std.num.parse_u64(a[1])?, std.num.parse_u64(a[2])?, std.num.parse_u64(a[3])?)
+            std.sys.Stdio.write_out(result)?
+        }
+    }
+}
+
+test "one kilowatt for an hour" { assert estimate(1000, 0, 1, 1000) == "1000 0 3000 36500" }
+test "idle all day" { assert estimate(400, 50, 0, 1000) == "0 1200 3600 43800" }
+test "round once per period" { assert estimate(1, 0, 1, 500) == "1 0 2 18" }
+test "limit hours" { assert estimate(1, 0, 25, 1000) == "invalid" }

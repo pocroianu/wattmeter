@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wattmeter — PC electricity calculator</title>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head><body>
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#133d35"/><path fill="#d2ff72" d="M18 4 7 18h8l-1 10 11-15h-9z"/></svg>Wattmeter</strong><small>Blood + WebAssembly</small></header>
+<main>
+<h1>What does your PC cost to run?</h1>
+<p>Choose a starting point, then adjust the power draw and your electricity price.</p>
+<div class="layout">
+<section class="inputs" aria-label="PC settings">
+<div id="profiles" role="group" aria-label="Example profiles"><button>Laptop</button><button>Office PC</button><button>Gaming PC</button></div>
+<div id="controls"></div>
+<label class="price">Electricity price <span><input id="price" type="number" min="0" max="10" step=".001" value="1.30" required> RON/kWh</span></label>
+<small>Example price. Use the all-in rate from your bill.</small>
+</section>
+<section class="result" aria-label="Electricity estimate">
+<div class="top">Estimated monthly cost <span>30 days</span></div>
+<div class="total"><output id="month">—</output> RON</div>
+<div id="annual">Calculating…</div>
+<div id="chart" aria-hidden="true"></div>
+<div class="row"><i></i>Active <span id="busy"></span></div>
+<div class="row"><i></i>Idle <span id="rest"></span></div>
+<div class="row sum">Daily energy <span id="energy"></span></div>
+</section></div>
+<footer><span>Use power measured at the wall, including the display if desired. Set idle power to zero if you shut down after use.</span><button id="reset">Reset values</button></footer>
+</main></body></html>

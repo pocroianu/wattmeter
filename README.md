@@ -1,0 +1,17 @@
+# Wattmeter
+
+[Open Wattmeter](https://pocroianu.net/wattmeter/) to estimate your PC's electricity costs in RON. Your inputs stay in the browser.
+
+Enter measured power in watts, active hours per day and your all-in price per kWh. Set idle power to zero if you shut down after use. The example profiles and tariff are illustrative. Each chart bar represents one hour, grouped by activity. The 30-day and 365-day estimates assume a fixed schedule, exclude fixed fees and round independently to bani.
+
+## Run locally
+
+Use Node.js 24+ and run `node server.mjs`, then open http://127.0.0.1:4187/. Run `node --test web.test.mjs` to check the WebAssembly calculations.
+
+## Build
+
+The checked-in meter.wasm contains the energy and cost functions from main.blood. With Blood 0.0.26 and uv on PATH, run `node build-web.mjs` to check and test Blood, extract the two numeric functions from LLVM IR and compile them with Zig 0.15.2. Set BLOOD to the compiler path if needed. The extraction depends on this compiler version. Rebuild and commit meter.wasm after changing the calculations.
+
+GitHub Actions tests the module on each push to main and deploys only the HTML, CSS, JS and WebAssembly files to Pages.
+
+The Windows native experiment is optional. build.cmd expects Blood in ../.toolchain/bin and LLVM-MinGW in ../.llvm/bin. Run it before `node --test test.mjs` to exercise the local /estimate endpoint. The published app uses no backend.

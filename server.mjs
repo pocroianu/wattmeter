@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url'
 
 const exe = fileURLToPath(new URL('wattmeter.exe', import.meta.url))
 const pages = new Map(['index.html','app.js','style.css','meter.wasm'].map((name,i) => [
-  i ? '/'+name : '/', [readFileSync(new URL(name, import.meta.url)), ['text/html','text/javascript','text/css','application/wasm'][i]]
+  i ? '/'+name : '/', [readFileSync(new URL('dist/'+name, import.meta.url)), ['text/html','text/javascript','text/css','application/wasm'][i]]
 ]))
 let running = 0
 export const server = http.createServer((req,res) => {
   function send(status,body,type='text/plain') {
     res.writeHead(status, {'Content-Type': type+'; charset=utf-8','Cache-Control':'no-store',
-      'Content-Security-Policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; base-uri 'none'",
+      'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; base-uri 'none'",
       'X-Content-Type-Options':'nosniff'})
     res.end(body)
   }

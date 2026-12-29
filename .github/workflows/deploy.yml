@@ -27,15 +27,9 @@ jobs:
         with:
           node-version: 24
 
-      - name: Test browser calculations
-        run: |
-          node --check app.js
-          node --test web.test.mjs
-
-      - name: Stage static files
-        run: |
-          mkdir dist
-          cp index.html app.js style.css meter.wasm dist/
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

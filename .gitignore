@@ -5,3 +5,4 @@ irweb/
 dist/
 .blood/
 .zig-cache/
+node_modules/

@@ -1,0 +1,20 @@
+{
+  "name": "wattmeter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-ui.mjs",
+    "start": "npm run build && node server.mjs",
+    "test": "node --test web.test.mjs"
+  },
+  "dependencies": {
+    "@pocroianu/ui": "git+https://github.com/pocroianu/ui.git#ce3803053e4ae30db1e36b9b1a04f2581970231d",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@fontsource-variable/newsreader": "^5.2.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  }
+}

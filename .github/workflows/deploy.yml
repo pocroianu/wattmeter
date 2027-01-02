@@ -28,6 +28,17 @@ jobs:
           node-version: 24
 
       - run: npm ci
+      - name: Install Blood 0.0.30
+        run: |
+          curl -fsSL -o /tmp/blood.tar.gz https://github.com/anomalyco/blood/releases/download/v0.0.30/blood-0.0.30-linux-x86_64.tar.gz
+          echo "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab  /tmp/blood.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/blood
+          tar -xzf /tmp/blood.tar.gz -C /tmp/blood
+          echo "$(dirname "$(find /tmp/blood -name blood -type f | head -n 1)")" >> "$GITHUB_PATH"
+      - name: Run Blood VM tests
+        run: |
+          blood pkg fetch
+          blood test --engine vm
       - run: npm test
       - run: npm run build
       - run: npm run test:browser

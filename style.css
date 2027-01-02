@@ -112,6 +112,5 @@ p { margin: 0; color: var(--pui-muted) }
 @media (prefers-reduced-motion: no-preference) {
   .settings .pui-segment-label { transition: transform 160ms var(--pui-ease) }
   .settings .pui-segment:active:not(:has(:focus-visible)) .pui-segment-label { transform: scale(.97) }
-  .pui-switch[data-pui-instant="false"] .pui-switch-thumb { transition: transform 200ms var(--pui-ease) }
 }
 .computer:not(.portable) .laptop, .computer.portable .desktop { display: none }

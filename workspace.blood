@@ -1,1 +1,6 @@
-Workspace { members: [".", "node_modules/@pocroianu/blood-ui/components"] }
+Workspace {
+    members: [
+        ".",
+        "node_modules/@pocroianu/blood-ui/widgets"
+    ]
+}

@@ -1,0 +1,180 @@
+namespace wattmeter
+
+pub fn energy(watts: u64, hours: u64) -> u64 {
+    watts * hours
+}
+
+pub fn cost(wh: u64, rate: u64, days: u64) -> u64 {
+    (wh * rate * days + 5000u64) / 10000u64
+}
+
+pub fn format_grouped_u64(n: u64) -> str {
+    let raw = "${n}"
+    let len = raw.len()
+    if len <= 3u64 { return raw }
+    let out = std.bytes.Bytes.with_capacity(len + len / 3u64)
+    let first = len % 3u64
+    let i: u64 = 0u64
+    while i < len {
+        if i > 0u64 && ((first == 0u64 && i % 3u64 == 0u64) || (first > 0u64 && i >= first && (i - first) % 3u64 == 0u64)) {
+            out.push_byte(',')
+        }
+        out.push_byte(raw.byte(i))
+        i += 1u64
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// Formats integer bani (hundredths of RON) as `"89.70"` or `"14,400.00"`.
+pub fn format_money(bani: u64) -> str {
+    let whole = bani / 100u64
+    let frac = bani % 100u64
+    let w = format_grouped_u64(whole)
+    if frac < 10u64 {
+        "${w}.0${frac}"
+    } else {
+        "${w}.${frac}"
+    }
+}
+
+/// Formats integer watt-hours as `"2.3 kWh"`, `"0 kWh"`, `"0.125 kWh"`.
+pub fn format_kwh(wh: u64) -> str {
+    let whole = wh / 1000u64
+    let frac = wh % 1000u64
+    let w = format_grouped_u64(whole)
+    if frac == 0u64 {
+        return "${w} kWh"
+    }
+    if frac % 100u64 == 0u64 {
+        let d = frac / 100u64
+        return "${w}.${d} kWh"
+    }
+    if frac % 10u64 == 0u64 {
+        let d = frac / 10u64
+        return if d < 10u64 { "${w}.0${d} kWh" } else { "${w}.${d} kWh" }
+    }
+    if frac < 10u64 {
+        "${w}.00${frac} kWh"
+    } else if frac < 100u64 {
+        "${w}.0${frac} kWh"
+    } else {
+        "${w}.${frac} kWh"
+    }
+}
+
+/// Formats thousandths of RON/kWh (`1300` -> `"1.3"`, `1250` -> `"1.25"`, `10000` -> `"10"`).
+pub fn format_rate(rate: u64) -> str {
+    let whole = rate / 1000u64
+    let frac = rate % 1000u64
+    if frac == 0u64 { return "${whole}" }
+    if frac % 100u64 == 0u64 {
+        let d = frac / 100u64
+        return "${whole}.${d}"
+    }
+    if frac % 10u64 == 0u64 {
+        let d = frac / 10u64
+        return if d < 10u64 { "${whole}.0${d}" } else { "${whole}.${d}" }
+    }
+    if frac < 10u64 {
+        "${whole}.00${frac}"
+    } else if frac < 100u64 {
+        "${whole}.0${frac}"
+    } else {
+        "${whole}.${frac}"
+    }
+}
+
+/// Parses a non-negative integer or decimal (supporting `.` or `,`) scaled by `factor` (1 or 1000), clamped to `0..=max`.
+pub fn parse_scaled(raw: str, factor: u64, max: u64, fallback: u64) -> u64 {
+    let s = raw.trim()
+    if s.is_empty() { return fallback }
+    let int_part: u64 = 0u64
+    let frac_part: u64 = 0u64
+    let frac_digits: u64 = 0u64
+    let in_frac = false
+    let saw_digit = false
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == ' ' { continue }
+        if b == '.' || b == ',' {
+            if in_frac { return fallback }
+            in_frac = true
+            continue
+        }
+        if b < '0' || b > '9' { return fallback }
+        saw_digit = true
+        let d = (b - '0').to_u64()
+        if !in_frac {
+            if int_part <= 1000000u64 {
+                int_part = int_part * 10u64 + d
+            }
+        } else if frac_digits < 4u64 {
+            frac_part = frac_part * 10u64 + d
+            frac_digits += 1u64
+        }
+    }
+    if !saw_digit { return fallback }
+    let scaled: u64 = if factor == 1u64 {
+        let round_up = if frac_digits == 1u64 {
+            frac_part >= 5u64
+        } else if frac_digits == 2u64 {
+            frac_part >= 50u64
+        } else if frac_digits == 3u64 {
+            frac_part >= 500u64
+        } else if frac_digits == 4u64 {
+            frac_part >= 5000u64
+        } else {
+            false
+        }
+        if round_up { int_part + 1u64 } else { int_part }
+    } else {
+        let frac_scaled: u64 = if frac_digits == 0u64 {
+            0u64
+        } else if frac_digits == 1u64 {
+            frac_part * 100u64
+        } else if frac_digits == 2u64 {
+            frac_part * 10u64
+        } else if frac_digits == 3u64 {
+            frac_part
+        } else {
+            (frac_part + 5u64) / 10u64
+        }
+        int_part * 1000u64 + frac_scaled
+    }
+    if scaled > max { max } else { scaled }
+}
+
+test "energy and cost formulas" {
+    assert energy(1000u64, 1u64) == 1000u64
+    assert cost(1000u64, 1000u64, 30u64) == 3000u64
+    assert cost(1000u64, 1000u64, 365u64) == 36500u64
+    assert cost(1u64, 500u64, 30u64) == 2u64
+    assert cost(1u64, 500u64, 365u64) == 18u64
+    assert cost(2300u64, 1300u64, 30u64) == 8970u64
+    assert cost(2300u64, 1300u64, 365u64) == 109135u64
+}
+
+test "money, kwh, rate formatting and decimal parsing" {
+    assert format_money(8970u64) == "89.70"
+    assert format_money(109135u64) == "1,091.35"
+    assert format_money(1440000u64) == "14,400.00"
+    assert format_money(17520000u64) == "175,200.00"
+    assert format_money(0u64) == "0.00"
+
+    assert format_kwh(2300u64) == "2.3 kWh"
+    assert format_kwh(1400u64) == "1.4 kWh"
+    assert format_kwh(0u64) == "0 kWh"
+    assert format_kwh(48000u64) == "48 kWh"
+    assert format_kwh(125u64) == "0.125 kWh"
+
+    assert format_rate(1300u64) == "1.3"
+    assert format_rate(1250u64) == "1.25"
+    assert format_rate(10000u64) == "10"
+
+    assert parse_scaled("1,250", 1000u64, 10000u64, 1300u64) == 1250u64
+    assert parse_scaled("1.3", 1000u64, 10000u64, 0u64) == 1300u64
+    assert parse_scaled("10", 1000u64, 10000u64, 0u64) == 10000u64
+    assert parse_scaled("2000", 1u64, 2000u64, 350u64) == 2000u64
+    assert parse_scaled("9999", 1u64, 2000u64, 350u64) == 2000u64
+    assert parse_scaled("abc", 1u64, 2000u64, 350u64) == 350u64
+}

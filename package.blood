@@ -1,8 +1,14 @@
+/// Wattmeter — pure Blood Web PC electricity cost calculator.
 Package {
     name: "wattmeter"
     src: "src"
-    version: "0.1.0"
-    deps: [Dep { name: "controls", source: .Path { path: "node_modules/@pocroianu/blood-ui/components" } }]
-    ffi: Ffi { symbols: ["view_value","update","energy","cost"] }
-    entry: "wattmeter.main"
+    version: "1.0.0"
+    entry: "wattmeter.bw_call"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["bw_call"] }
+    deps: [
+        Dep { name: "widgets", source: .Path { path: "node_modules/@pocroianu/blood-ui/widgets" } },
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "e55d96a5e75dc954c0399b0d4ae46aca5ea60e64", path: "pkg/web" } }
+    ]
 }

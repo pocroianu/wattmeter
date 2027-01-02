@@ -1,5 +1,6 @@
 ir/
 irweb/
+.native/
 *.exe
 *.o
 dist/

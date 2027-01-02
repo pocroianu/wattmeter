@@ -1,20 +1,21 @@
 {
   "name": "wattmeter",
   "private": true,
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "build:blood": "node build-blood.mjs",
     "build": "node build-ui.mjs",
-    "start": "npm run build && node server.mjs",
     "test:browser": "node --test browser.test.mjs",
     "test": "node --test web.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
-    "@pocroianu/blood-ui": "git+https://github.com/pocroianu/blood-ui.git#fea822fa7cb16a95de33df1cb437772044fb346a",
-    "@pocroianu/ui": "github:pocroianu/ui#a9da553a07db3f85b2365330346f2bf4bdb16b7c"
+    "@pocroianu/blood-ui": "github:pocroianu/blood-ui#bfab1e655fe8e3d4e1c3a3fd153455d9a45e3c7e",
+    "@pocroianu/ui": "git+https://github.com/pocroianu/ui.git#a9da553a07db3f85b2365330346f2bf4bdb16b7c"
   },
   "devDependencies": {
-    "binaryen": "134.0.0",
+    "binaryen": "^134.0.0",
     "esbuild": "^0.28.1",
     "playwright-core": "^1.59.1"
   }

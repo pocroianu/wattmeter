@@ -1,0 +1,556 @@
+namespace wattmeter
+
+@derive(Default, web.Wire)
+pub struct Props {}
+
+@derive(Copy, Eq, Show)
+pub enum Field {
+    Load
+    Hours
+    Idle
+    Rate
+}
+
+pub struct State {
+    pub load: u64 = 350u64
+    pub hours: u64 = 4u64
+    pub idle: u64 = 45u64
+    pub rate: u64 = 1300u64
+    pub off: bool = false
+    pub off_instant: bool = false
+    pub theme: str = "system"
+    pub chosen: bool = false
+    pub load_draft: Option<str> = .None
+    pub hours_draft: Option<str> = .None
+    pub idle_draft: Option<str> = .None
+    pub rate_draft: Option<str> = .None
+}
+
+pub enum Msg {
+    Theme(str)
+    StoredTheme(Option<str>)
+    Profile(u8)
+    Reset
+    OffPointer
+    OffKey
+    ToggleOff
+    Slider(Field, str)
+    Edit(Field, str)
+    Commit(Field)
+    Cancel(Field)
+}
+
+priv fn choose_theme(mode: str) -> Msg { .Theme(mode.clone()) }
+
+pub fn init(move _props: Props) -> State {
+    State {}
+}
+
+pub fn mount(mut _s: State, _env: web.Env, mut c: web.Cmds<Msg>) {
+    c.storage_get(widgets.THEME_KEY)
+}
+
+pub fn listen(_s: State, mut sub: web.Subs<Msg>) {
+    sub.storage(widgets.THEME_KEY) { move value => .StoredTheme(move value) }
+}
+
+priv fn active_profile(s: State) -> u8 {
+    if s.load == 45u64 && s.hours == 8u64 && s.idle == 5u64 { return 1u8 }
+    if s.load == 110u64 && s.hours == 8u64 && s.idle == 25u64 { return 2u8 }
+    if s.load == 350u64 && s.hours == 4u64 && s.idle == 45u64 { return 3u8 }
+    0u8
+}
+
+priv fn clear_drafts(mut s: State) {
+    s.load_draft = .None
+    s.hours_draft = .None
+    s.idle_draft = .None
+    s.rate_draft = .None
+}
+
+priv fn commit_field(mut s: State, field: Field) {
+    match field {
+        .Load => {
+            if s.load_draft is .Some(raw) {
+                s.load = parse_scaled(raw, 1u64, 2000u64, s.load)
+            }
+            s.load_draft = .None
+        },
+        .Hours => {
+            if s.hours_draft is .Some(raw) {
+                s.hours = parse_scaled(raw, 1u64, 24u64, s.hours)
+            }
+            s.hours_draft = .None
+        },
+        .Idle => {
+            if s.idle_draft is .Some(raw) {
+                s.idle = parse_scaled(raw, 1u64, 2000u64, s.idle)
+            }
+            s.idle_draft = .None
+        },
+        .Rate => {
+            if s.rate_draft is .Some(raw) {
+                s.rate = parse_scaled(raw, 1000u64, 10000u64, s.rate)
+            }
+            s.rate_draft = .None
+        },
+    }
+}
+
+pub fn on(mut s: State, move msg: Msg, mut c: web.Cmds<Msg>) {
+    match move msg {
+        .Theme(value) => {
+            s.chosen = true
+            s.theme = widgets.theme_value(value)
+            c.set_doc_attr("data-theme", s.theme)
+            c.storage_set(widgets.THEME_KEY, s.theme)
+        },
+        .StoredTheme(value) => {
+            if !s.chosen {
+                s.theme = widgets.theme_value(value ?? "system")
+                c.set_doc_attr("data-theme", s.theme)
+            }
+        },
+        .Profile(choice) => {
+            clear_drafts(mut s)
+            if choice == 1u8 {
+                s.load = 45u64
+                s.hours = 8u64
+                s.idle = 5u64
+            } else if choice == 2u8 {
+                s.load = 110u64
+                s.hours = 8u64
+                s.idle = 25u64
+            } else {
+                s.load = 350u64
+                s.hours = 4u64
+                s.idle = 45u64
+            }
+        },
+        .Reset => {
+            s.load = 350u64
+            s.hours = 4u64
+            s.idle = 45u64
+            s.rate = 1300u64
+            s.off = false
+            s.off_instant = false
+            clear_drafts(mut s)
+        },
+        .OffPointer => {
+            s.off_instant = false
+        },
+        .OffKey => {
+            s.off_instant = true
+        },
+        .ToggleOff => {
+            s.off = !s.off
+        },
+        .Slider(field, raw) => {
+            match field {
+                .Load => {
+                    s.load = parse_scaled(raw, 1u64, 2000u64, s.load)
+                    s.load_draft = .None
+                },
+                .Hours => {
+                    s.hours = parse_scaled(raw, 1u64, 24u64, s.hours)
+                    s.hours_draft = .None
+                },
+                .Idle => {
+                    s.idle = parse_scaled(raw, 1u64, 2000u64, s.idle)
+                    s.idle_draft = .None
+                },
+                .Rate => {
+                    s.rate = parse_scaled(raw, 1u64, 10000u64, s.rate)
+                    s.rate_draft = .None
+                },
+            }
+        },
+        .Edit(field, raw) => {
+            match field {
+                .Load => s.load_draft = .Some(move raw),
+                .Hours => s.hours_draft = .Some(move raw),
+                .Idle => s.idle_draft = .Some(move raw),
+                .Rate => s.rate_draft = .Some(move raw),
+            }
+        },
+        .Commit(field) => commit_field(mut s, field),
+        .Cancel(field) => {
+            match field {
+                .Load => s.load_draft = .None,
+                .Hours => s.hours_draft = .None,
+                .Idle => s.idle_draft = .None,
+                .Rate => s.rate_draft = .None,
+            }
+        },
+    }
+}
+
+priv fn draw_computer_svg(mut v: web.View<Msg>, portable: bool) {
+    let cls = if portable { "computer portable" } else { "computer" }
+    v.el("svg", class: cls) { v =>
+        v.attr("viewBox", "0 0 170 150")
+        v.attr("fill", "none")
+        v.attr("stroke", "currentColor")
+        v.attr("stroke-width", "1.7")
+        v.attr("stroke-linejoin", "round")
+        v.attr("stroke-linecap", "round")
+        v.attr("aria-hidden", "true")
+        v.el("g") { v =>
+            v.attr("transform", "translate(10 4)")
+            v.el("path") { v =>
+                v.attr("opacity", ".3")
+                v.attr("stroke-dasharray", "3 5")
+                v.attr("d", "M1 106 75 66 155 108 81 148Z")
+            }
+            v.el("g") { v =>
+                v.attr("transform", "matrix(1 .5 0 1 20 9)")
+                v.el("path", class: "desktop") { v =>
+                    v.attr("d", "M38 66v15l-15 8h43l13-7-21-2V66")
+                    v.attr("fill", "var(--screen)")
+                }
+                v.el("rect") { v =>
+                    v.attr("x", "4")
+                    v.attr("y", "-2")
+                    v.attr("width", "100")
+                    v.attr("height", "70")
+                    v.attr("rx", "5")
+                    v.attr("fill", "var(--screen)")
+                }
+                v.el("rect") { v =>
+                    v.attr("width", "100")
+                    v.attr("height", "70")
+                    v.attr("rx", "5")
+                    v.attr("fill", "var(--screen)")
+                }
+                v.el("path") { v =>
+                    v.attr("opacity", ".45")
+                    v.attr("d", "M7 7h86v50H7z")
+                }
+                v.el("path") { v =>
+                    v.attr("stroke-width", "3")
+                    v.attr("d", "M15 34h18l7-12 9 22 9-30 6 20h20")
+                }
+                v.el("path") { v =>
+                    v.attr("d", "M47 64h6")
+                }
+                v.el("path", class: "laptop") { v =>
+                    v.attr("d", "M0 70h100l-20 23H-19Z")
+                    v.attr("fill", "var(--screen)")
+                }
+            }
+            v.el("path", class: "desktop") { v =>
+                v.attr("d", "m22 103 58 29 15-8-58-29z")
+                v.attr("fill", "var(--screen)")
+            }
+        }
+    }
+}
+
+priv fn draw_logo_svg(mut v: web.View<Msg>) {
+    v.el("svg") { v =>
+        v.attr("width", "30")
+        v.attr("height", "30")
+        v.attr("viewBox", "0 0 32 32")
+        v.attr("aria-hidden", "true")
+        v.el("rect") { v =>
+            v.attr("width", "32")
+            v.attr("height", "32")
+            v.attr("rx", "9")
+            v.attr("fill", "var(--pui-accent)")
+        }
+        v.el("path") { v =>
+            v.attr("fill", "var(--pui-on-accent)")
+            v.attr("d", "M18 4 7 18h8l-1 10 11-15h-9z")
+        }
+    }
+}
+
+priv fn slider_field(
+    mut v: web.View<Msg>,
+    field: Field,
+    id: str,
+    label: str,
+    unit: str,
+    slider_label: str,
+    value: u64,
+    max: u64,
+    display: str,
+    draft: Option<str>,
+) {
+    let unit_id = "${id}-unit"
+    let pct = widgets.slider_progress_css(value.to_i64(), 0i64, max.to_i64())
+    let text_val = match draft {
+        .Some(d) => d.clone(),
+        .None => display.clone(),
+    }
+    let val_str = "${value}"
+    let max_str = "${max}"
+    let valuetext = "${display} ${unit}"
+    v.div(key: id, class: "pui-slider-field pui-nums") { v =>
+        v.label(class: "pui-field-label") { v =>
+            v.attr("for", id)
+            v.text(label)
+        }
+        v.div(class: "pui-input-box") { v =>
+            v.el("input", key: "text", id: id) { v =>
+                v.attr("type", "text")
+                v.attr("inputmode", "decimal")
+                v.attr("aria-describedby", unit_id)
+                v.attr("value", text_val.clone())
+                v.value(text_val.clone())
+                v.on(web.INPUT) { ev => .Some(.Edit(field, ev.value.clone())) }
+                v.on(web.FOCUS_OUT) { _ev => .Some(.Commit(field)) }
+                v.on(web.KEY_DOWN) { ev =>
+                    if ev.key == "Enter" {
+                        .Some(.Commit(field))
+                    } else if ev.key == "Escape" {
+                        .Some(.Cancel(field))
+                    } else {
+                        .None
+                    }
+                }
+            }
+            v.span(id: unit_id, class: "pui-affix") { v => v.text(unit) }
+        }
+        v.div(class: "pui-range-wrap") { v =>
+            v.attr("style", "--pui-progress: ${pct}")
+            v.el("input", key: "range", label: slider_label) { v =>
+                v.attr("type", "range")
+                v.attr("min", "0")
+                v.attr("max", max_str)
+                v.attr("step", "1")
+                v.attr("value", val_str.clone())
+                v.value(val_str.clone())
+                v.attr("aria-valuetext", valuetext)
+                v.on(web.INPUT) { ev => .Some(.Slider(field, ev.value.clone())) }
+                v.on(web.CHANGE) { ev => .Some(.Slider(field, ev.value.clone())) }
+            }
+        }
+    }
+}
+
+priv fn profile_radio(mut v: web.View<Msg>, choice: u8, name: str, selected: u8) {
+    let is_sel = choice == selected
+    let key = "prof-${choice}"
+    v.label(key: key, class: "pui-segment") { v =>
+        v.el("input", key: "in") { v =>
+            v.attr("type", "radio")
+            v.attr("name", "profile")
+            v.attr("value", name)
+            if is_sel { v.attr("checked", "") }
+            v.on(web.CHANGE) { _ev => .Some(.Profile(choice)) }
+        }
+        v.span(class: "pui-segment-label") { v => v.text(name) }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    let prof = active_profile(s)
+    let rest = 24u64 - s.hours
+    let standby = if s.off { 0u64 } else { s.idle }
+    let busy = energy(s.load, s.hours)
+    let potential = energy(s.idle, rest)
+    let other = if s.off { 0u64 } else { potential }
+    let daily = busy + other
+    let monthly = cost(daily, s.rate, 30u64)
+    let annual = cost(daily, s.rate, 365u64)
+    let savings = cost(busy + potential, s.rate, 30u64) - cost(busy, s.rate, 30u64)
+    let max_bar = if s.load >= standby { s.load } else { standby }
+
+    v.div(id: "root", class: "pui-root pui-shell") { v =>
+        v.attr("data-theme", s.theme)
+        v.header(class: "pui-header") { v =>
+            v.div(class: "pui-wrap pui-header-inner") { v =>
+                v.div(class: "pui-brand") { v =>
+                    draw_logo_svg(mut v)
+                    v.text("Wattmeter")
+                }
+                widgets.theme_selector(
+                    mut v,
+                    s.theme,
+                    widgets.ThemeLabels { title: "Color theme", light: "Light", dark: "Dark", system: "System" },
+                    choose_theme,
+                )
+            }
+        }
+        v.main(class: "pui-main pui-wrap") { v =>
+            v.h1() { v => v.text("PC electricity cost") }
+            v.p(class: "intro") { v => v.text("Choose a profile or enter the power you measure at the wall.") }
+            v.div(class: "layout") { v =>
+                v.div(class: "estimate") { v =>
+                    v.section(class: "bill pui-result pui-nums", label: "Electricity cost") { v =>
+                        draw_computer_svg(mut v, prof == 1u8)
+                        v.div(class: "pui-result-label") { v => v.text("Estimated cost for 30 days") }
+                        v.el("output", id: "month", class: "pui-result-value") { v =>
+                            v.span(id: "amount") { v => v.text(format_money(monthly)) }
+                            v.text(" ")
+                            v.el("small") { v => v.text("RON") }
+                        }
+                        v.div(class: "pui-result-context") { v =>
+                            v.span(id: "annual") { v => v.text(format_money(annual)) }
+                            v.text(" RON per year")
+                        }
+                    }
+                    v.section(class: "settings pui-card pui-card-normal") { v =>
+                        v.div(class: "pui-card-head") { v =>
+                            v.h2(class: "pui-card-title") { v => v.text("Your setup") }
+                            v.el("button", key: "reset", id: "reset", class: "pui-btn pui-btn-sm pui-btn-ghost") { v =>
+                                v.attr("type", "button")
+                                v.on_click(.Reset)
+                                v.text("Reset")
+                            }
+                        }
+                        v.div(class: "pui-segments", role: "radiogroup", label: "Example profiles") { v =>
+                            profile_radio(mut v, 1u8, "Laptop", prof)
+                            profile_radio(mut v, 2u8, "Office PC", prof)
+                            profile_radio(mut v, 3u8, "Gaming PC", prof)
+                        }
+                        slider_field(mut v, .Load, "load", "Active power", "W", "Active power slider", s.load, 2000u64, "${s.load}", s.load_draft)
+                        slider_field(mut v, .Hours, "hours", "Daily active hours", "h", "Active hours per day slider", s.hours, 24u64, "${s.hours}", s.hours_draft)
+                        slider_field(mut v, .Idle, "idle", "Idle power", "W", "Idle power slider", s.idle, 2000u64, "${s.idle}", s.idle_draft)
+                        v.div(class: "pui-switch-row") { v =>
+                            v.div(class: "pui-switch-copy") { v =>
+                                v.label(class: "pui-switch-label") { v =>
+                                    v.attr("for", "off")
+                                    v.text("Shut down after use")
+                                }
+                                v.span(id: "hint", class: "pui-switch-desc") { v =>
+                                    if s.off {
+                                        v.text("Uses 0 W outside active hours.")
+                                    } else {
+                                        v.text("The PC stays idle for the remaining hours.")
+                                    }
+                                }
+                            }
+                            v.el("button", key: "off", id: "off", class: "pui-switch", role: "switch") { v =>
+                                v.attr("type", "button")
+                                v.attr("aria-checked", if s.off { "true" } else { "false" })
+                                v.attr("data-state", if s.off { "checked" } else { "unchecked" })
+                                v.attr("data-pui-instant", if s.off_instant { "true" } else { "false" })
+                                v.attr("aria-describedby", "hint")
+                                v.on(web.POINTER_DOWN) { _ev => .Some(.OffPointer) }
+                                v.on(web.KEY_DOWN) { _ev => .Some(.OffKey) }
+                                v.on_click(.ToggleOff)
+                                v.span(class: "pui-switch-thumb") { _v => () }
+                            }
+                        }
+                        slider_field(mut v, .Rate, "rate", "Electricity price", "RON/kWh", "Electricity price slider", s.rate, 10000u64, format_rate(s.rate), s.rate_draft)
+                        v.p(class: "caption") { v => v.text("Use the all-in rate from your bill. The default is an example.") }
+                    }
+                }
+                v.section(class: "usage pui-card pui-card-normal") { v =>
+                    v.div(class: "pui-card-head") { v =>
+                        v.h2(class: "pui-card-title") { v => v.text("Daily energy") }
+                        v.el("strong", id: "daily", class: "pui-nums") { v => v.text(format_kwh(daily)) }
+                    }
+                    let chart_label = "${s.hours} hours at ${s.load} watts, ${rest} hours at ${standby} watts"
+                    v.div(id: "chart", class: "pui-columns", role: "img", label: chart_label) { v =>
+                        for i in 0u64..24u64 {
+                            let is_active = i < s.hours
+                            let w = if is_active { s.load } else { standby }
+                            let cls = if is_active { "active" } else { "idle" }
+                            let h_tenths: u64 = if max_bar > 0u64 { (w * 1000u64 + max_bar / 2u64) / max_bar } else { 0u64 }
+                            let h_whole = h_tenths / 10u64
+                            let h_frac = h_tenths % 10u64
+                            let h_css = if h_frac == 0u64 { "${h_whole}%" } else { "${h_whole}.${h_frac}%" }
+                            let bar_key = "bar-${i}"
+                            v.span(key: bar_key, class: cls) { v =>
+                                v.attr("style", "height: ${h_css}")
+                            }
+                        }
+                    }
+                    v.p(class: "caption") { v => v.text("One bar per hour, grouped by power state.") }
+                    v.el("dl", class: "pui-list") { v =>
+                        v.div(class: "pui-list-row pui-row-normal") { v =>
+                            v.el("dt", class: "pui-row-label") { v =>
+                                v.span() { v =>
+                                    v.el("i", class: "active") { _v => () }
+                                    v.span(id: "active-label") { v => v.text("Active for ${s.hours} h") }
+                                }
+                            }
+                            v.el("dd", id: "active-energy", class: "pui-row-value pui-nums") { v => v.text(format_kwh(busy)) }
+                        }
+                        v.div(class: "pui-list-row pui-row-normal") { v =>
+                            v.el("dt", class: "pui-row-label") { v =>
+                                v.span() { v =>
+                                    v.el("i", class: "idle") { _v => () }
+                                    v.span(id: "idle-label") { v =>
+                                        if s.off {
+                                            v.text("Off for ${rest} h")
+                                        } else {
+                                            v.text("Idle for ${rest} h")
+                                        }
+                                    }
+                                }
+                            }
+                            v.el("dd", id: "idle-energy", class: "pui-row-value pui-nums") { v => v.text(format_kwh(other)) }
+                        }
+                    }
+                    v.p(id: "saving", class: "saving") { v =>
+                        if savings == 0u64 {
+                            v.text("There is no idle cost at these settings.")
+                        } else if !s.off {
+                            v.text("Shutting down could save ")
+                            v.el("b") { v => v.text("${format_money(savings)} RON") }
+                            v.text(" per month.")
+                        } else {
+                            v.text("Shutting down saves ")
+                            v.el("b") { v => v.text("${format_money(savings)} RON") }
+                            v.text(" per month.")
+                        }
+                    }
+                }
+            }
+            v.p(class: "notes") { v => v.text("Estimates assume the same routine for 30 days per month and 365 days per year. Fixed fees are excluded.") }
+        }
+        v.footer(class: "pui-footer") { v =>
+            v.div(class: "pui-wrap pui-footer-inner") { v =>
+                v.span() { v =>
+                    v.text("Calculated locally with ")
+                    v.link("https://github.com/pocroianu/blood-ui") { v => v.text("Blood UI") }
+                    v.text(" and ")
+                    v.link("https://github.com/anomalyco/blood-web") { v => v.text("Blood Web") }
+                    v.text(".")
+                }
+                v.link("https://github.com/pocroianu/wattmeter") { v => v.text("Source on GitHub") }
+            }
+        }
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 {
+    if op == 65533u32 { return energy(h, arg.to_u64()) }
+    if op == 65532u32 { return cost(h, (arg & 65535u32).to_u64(), (arg >> 16u32).to_u64()) }
+    let app = web.App.from("wattmeter", init, draw, on).on_mount(mount).listen(listen)
+    web.host.dispatch_prod(app, op, h, arg, input, mut out, false)
+}
+
+test "profile preserves tariff and shutdown" {
+    let s = State { load: 350u64, hours: 4u64, idle: 45u64, rate: 995u64, off: true }
+    let c = web.Cmds.new<Msg>()
+    on(mut s, .Profile(1u8), mut c)
+    assert s.load == 45u64
+    assert s.hours == 8u64
+    assert s.idle == 5u64
+    assert s.rate == 995u64
+    assert s.off
+}
+
+test "SSR view renders default Gaming PC and Laptop shutdown states" {
+    let s = State {}
+    let html = web.render_view<Msg>() { v => draw(s, mut v) }
+    assert html.contains("id=\"amount\"")
+    assert html.contains("89.70")
+    assert html.contains("1,091.35")
+    assert html.contains("2.3 kWh")
+    assert html.contains("data-mode=\"dark\"")
+
+    let c = web.Cmds.new<Msg>()
+    on(mut s, .Profile(1u8), mut c)
+    on(mut s, .ToggleOff, mut c)
+    let laptop_html = web.render_view<Msg>() { v => draw(s, mut v) }
+    assert laptop_html.contains("computer portable")
+    assert laptop_html.contains("14.04")
+    assert laptop_html.contains("3.12 RON")
+}

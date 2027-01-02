@@ -1,64 +1,65 @@
-import * as generated from './meter.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 
-const { instance } = await WebAssembly.instantiate(readFileSync('meter.wasm'))
-const { energy, cost } = instance.exports
+const { instance } = await WebAssembly.instantiate(readFileSync('wattmeter.wasm'))
+const wasmCall = instance.exports.bw_call
+
+mkdirSync('.native', { recursive: true })
+execFileSync(process.execPath, [
+  'node_modules/binaryen/bin/wasm2js',
+  'wattmeter.wasm',
+  '--all-features',
+  '-O2',
+  '-o',
+  '.native/test-translated.js',
+])
+let js = readFileSync('.native/test-translated.js', 'utf8')
+js = js.replace(/import \* as env from 'env';/, 'let high=0; const env={setTempRet0(n){high=n}};')
+js = js.replace(
+  /export var bw_call = retasmFunc\.bw_call;/,
+  `export function bw_call(op,h,arg,ip,len,optr,cap){
+    const low=retasmFunc.bw_call(op,Number(h&0xffffffffn),Number(h>>32n),arg,ip,len,optr,cap);
+    return (BigInt(high)<<32n)|BigInt(low>>>0);
+  }`,
+)
+writeFileSync('.native/test-translated.js', js)
+const generated = await import(pathToFileURL('.native/test-translated.js').href)
+const jsCall = generated.bw_call
+
+const energy = (call, watts, hours) => Number(call(65533, BigInt(watts), hours, 0, 0, 0, 0))
+const cost = (call, wh, rate, days) => Number(call(65532, BigInt(wh), (days << 16) | rate, 0, 0, 0, 0))
+
 test('gaming PC at 1.30 RON/kWh', () => {
-  const wh = energy(350, 4) + energy(45, 20)
+  const wh = energy(wasmCall, 350, 4) + energy(wasmCall, 45, 20)
   assert.equal(wh, 2300)
-  assert.equal(cost(wh, 1300, 30), 8970)
-  assert.equal(cost(wh, 1300, 365), 109135)
-})
-test('round to bani once per period', () => {
-  assert.equal(cost(1, 500, 30), 2)
-  assert.equal(cost(1, 500, 365), 18)
-})
-test('zero usage, free tariff and maximum values', () => {
-  assert.equal(energy(2000, 0), 0)
-  assert.equal(cost(48000, 0, 365), 0)
-  assert.equal(cost(energy(2000, 24), 10000, 365), 17520000)
+  assert.equal(cost(wasmCall, wh, 1300, 30), 8970)
+  assert.equal(cost(wasmCall, wh, 1300, 365), 109135)
 })
 
-test('static JS matches Blood across the full daily hour range', () => {
+test('round to bani once per period', () => {
+  assert.equal(cost(wasmCall, 1, 500, 30), 2)
+  assert.equal(cost(wasmCall, 1, 500, 365), 18)
+})
+
+test('zero usage, free tariff and maximum values', () => {
+  assert.equal(energy(wasmCall, 2000, 0), 0)
+  assert.equal(cost(wasmCall, 48000, 0, 365), 0)
+  assert.equal(cost(wasmCall, energy(wasmCall, 2000, 24), 10000, 365), 17520000)
+})
+
+test('static JS matches Blood Web Wasm across the full daily hour range', () => {
   for (let h = 0; h <= 24; h++) {
     for (const watts of [0, 1, 45, 350, 2000]) {
-      const wh = energy(watts, h)
-      assert.equal(generated.energy(watts, h), wh)
+      const wh = energy(wasmCall, watts, h)
+      assert.equal(energy(jsCall, watts, h), wh)
       for (const rate of [0, 1, 500, 1300, 10000]) {
         for (const days of [30, 365]) {
-          assert.equal(generated.cost(wh, rate, days), Number(cost(wh, rate, days)))
+          assert.equal(cost(jsCall, wh, rate, days), cost(wasmCall, wh, rate, days))
         }
       }
     }
-  }
-})
-
-test('chart and billing selectors agree with the original formula', () => {
-  for (const engine of [generated, instance.exports]) {
-    for (let h = 0; h <= 24; h++)
-      for (const off of [0, 1]) {
-        for (const [load, idle, rate] of [
-          [350, 45, 1300],
-          [2000, 2000, 10000],
-          [1, 1, 500],
-          [45, 5, 0],
-        ]) {
-          const read = (key, index = 0) => engine.view_value(key, index, load, h, idle, rate, off)
-          const busy = load * h
-          const potential = idle * (24 - h)
-          const wh = busy + (off ? 0 : potential)
-          const bill = (energy, days) => Math.floor((energy * rate * days + 5000) / 10000)
-          assert.equal(read(8), wh)
-          assert.equal(read(9), bill(wh, 30))
-          assert.equal(read(10), bill(wh, 365))
-          assert.equal(read(11), bill(busy + potential, 30) - bill(busy, 30))
-          for (let i = 0; i < 24; i++) {
-            assert.equal(read(4, i), i < h ? load : off ? 0 : idle)
-            assert.equal(read(5, i), Number(i >= h))
-          }
-        }
-      }
   }
 })

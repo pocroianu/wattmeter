@@ -22,10 +22,32 @@
       </div>
     </div></header>
     <main class="pui-main pui-wrap">
-      <h1>What does your PC cost to run?</h1>
-      <p class="intro">Pick a starting profile or enter the power you measure at the wall.</p>
+      <h1>PC electricity cost</h1>
+      <p class="intro">Choose a profile or enter the power you measure at the wall.</p>
       <noscript>Enable JavaScript to run the Blood calculator.</noscript>
       <div class="layout">
+      <div class="estimate">
+      <section class="bill pui-result pui-nums" aria-label="Electricity cost">
+        <svg class="computer" data-class="portable" data-match="profile" data-when="1" viewBox="0 0 170 150" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <g transform="translate(10 4)">
+      <path opacity=".3" stroke-dasharray="3 5" d="M1 106 75 66 155 108 81 148Z"/>
+      <g transform="matrix(1 .5 0 1 20 9)">
+        <path class="desktop" d="M38 66v15l-15 8h43l13-7-21-2V66" fill="var(--screen)"/>
+        <rect x="4" y="-2" width="100" height="70" rx="5" fill="var(--screen)"/>
+        <rect width="100" height="70" rx="5" fill="var(--screen)"/>
+        <path opacity=".45" d="M7 7h86v50H7z"/>
+        <path stroke-width="3" d="M15 34h18l7-12 9 22 9-30 6 20h20"/>
+        <path d="M47 64h6"/>
+        <path class="laptop" d="M0 70h100l-20 23H-19Z" fill="var(--screen)"/>
+      </g>
+      <path class="desktop" d="m22 103 58 29 15-8-58-29z" fill="var(--screen)"/>
+    </g>
+  </svg>
+        <div class="pui-result-label">Estimated cost for 30 days</div>
+        <output class="pui-result-value" id="month"><span id="amount" data-text="{monthly:money}"></span> <small>RON</small></output>
+        <div class="pui-result-context"><span id="annual" data-text="{annual:money}"></span> RON per year</div>
+      </section>
       <section class="settings pui-card pui-card-normal">
         <div class="pui-card-head"><h2 class="pui-card-title">Your setup</h2><button class="pui-btn pui-btn-sm pui-btn-ghost" id="reset" data-reset>Reset</button></div>
         <div class="pui-segments" role="radiogroup" aria-label="Example profiles">
@@ -39,7 +61,7 @@
           <div class="pui-range-wrap"><input type="range" min="0" max="2000" value="350" aria-label="Active power slider"></div>
         </div>
         <div class="pui-slider-field pui-nums" data-key="hours" data-unit="h" data-factor="1">
-          <label class="pui-field-label" for="hours">Active hours per day</label>
+          <label class="pui-field-label" for="hours">Daily active hours</label>
           <div class="pui-input-box"><input id="hours" type="text" inputmode="decimal" aria-describedby="hours-unit"><span class="pui-affix" id="hours-unit">h</span></div>
           <div class="pui-range-wrap"><input type="range" min="0" max="24" value="4" aria-label="Active hours per day slider"></div>
         </div>
@@ -59,27 +81,7 @@
         </div>
         <p class="caption">Use the all-in rate from your bill. The default is an example.</p>
       </section>
-      <section class="bill pui-result pui-nums" aria-label="Electricity cost">
-        <svg class="computer" data-class="portable" data-match="profile" data-when="1" viewBox="0 0 170 150" fill="none" stroke="currentColor"
-    stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-    <g transform="translate(10 4)">
-      <path opacity=".3" stroke-dasharray="3 5" d="M1 106 75 66 155 108 81 148Z"/>
-      <g transform="matrix(1 .5 0 1 20 9)">
-        <path class="desktop" d="M38 66v15l-15 8h43l13-7-21-2V66" fill="var(--screen)"/>
-        <rect x="4" y="-2" width="100" height="70" rx="5" fill="var(--screen)"/>
-        <rect width="100" height="70" rx="5" fill="var(--screen)"/>
-        <path opacity=".45" d="M7 7h86v50H7z"/>
-        <path stroke-width="3" d="M15 34h18l7-12 9 22 9-30 6 20h20"/>
-        <path d="M47 64h6"/>
-        <path class="laptop" d="M0 70h100l-20 23H-19Z" fill="var(--screen)"/>
-      </g>
-      <path class="desktop" d="m22 103 58 29 15-8-58-29z" fill="var(--screen)"/>
-    </g>
-  </svg>
-        <div class="pui-result-label">Estimated monthly cost</div>
-        <output class="pui-result-value" id="month"><span id="amount" data-text="{monthly:money}"></span> <small>RON</small></output>
-        <div class="pui-result-context"><span id="annual" data-text="{annual:money}"></span> RON per year</div>
-      </section>
+      </div>
       <section class="usage pui-card pui-card-normal">
         <div class="pui-card-head"><h2 class="pui-card-title">Daily energy</h2><strong id="daily" data-text="{daily:kwh}" class="pui-nums"></strong></div>
         <div class="pui-columns" id="chart" data-columns="24" data-values="watts" data-series="series" data-classes="active idle" data-label="{hours} hours at {load} watts, {rest} hours at {standby} watts" role="img"></div>

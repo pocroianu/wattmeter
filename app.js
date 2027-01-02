@@ -2,6 +2,7 @@ import { calculator } from '@pocroianu/blood-ui/components'
 import * as engine from './meter.js'
 import { bindTheme } from '@pocroianu/ui/dom'
 import '@pocroianu/ui/styles.css'
+import '@pocroianu/blood-ui/controls.css'
 import './style.css'
 
 const byId = (id) => document.getElementById(id)
